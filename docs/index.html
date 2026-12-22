@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Agent Mirror — live proof, not a live action</title>
+<meta name="description" content="See the recorded native browser evidence for a WebMCP tool that reports success without updating visible state. No installation or model required to view.">
+<style>
+:root{color-scheme:dark;--bg:#0c121a;--panel:#151f2b;--line:#2a3a4c;--text:#f3f7fb;--muted:#aebdca;--mint:#81edbd;--red:#ffb1a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#1d3048,transparent 32rem),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 24px 64px}a{color:var(--mint);text-underline-offset:4px}a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}header{padding:52px 0 28px}
+.kicker,.label{font-size:.75rem;text-transform:uppercase;font-weight:750;letter-spacing:.12em;display:inline-block}.kicker{color:var(--mint)}
+h1{font-size:clamp(2.4rem,6vw,4.8rem);letter-spacing:-.055em;line-height:1.05;margin:14px 0 18px;max-width:850px}h2{font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.025em;margin:0 0 12px}p{margin:0 0 12px}.lede{max-width:740px;color:var(--muted);font-size:1.15rem}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.nav a,.report{padding:9px 14px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font-weight:650;display:inline-block}.nav .primary{background:var(--mint);color:#10251b;border-color:var(--mint)}.nav a:hover,.report:hover{filter:brightness(1.13)}
+.case{margin:24px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:18px;background:var(--panel)}.case-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.status{padding:5px 12px;border-radius:99px;background:#452522;color:var(--red);font-weight:750;font-size:.78rem;white-space:nowrap}.status.good{background:#19382c;color:var(--mint)}
+.lane{min-width:0;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.lane img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px;background:#edf2f8}.lane figcaption{margin-top:10px}.result{display:block;font-size:1.02rem;font-weight:700;margin-bottom:1px}.small{color:var(--muted);font-size:.92rem}.bad{color:var(--red)}.goodtext{color:var(--mint)}
+.case .summary{font-size:.98rem;color:var(--muted)}footer{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.93rem}.meta{padding-top:12px;font-size:.85rem;color:var(--muted)}
+@media(max-width:680px){header{padding-top:24px}.grid{grid-template-columns:1fr}main{padding:20px 14px 40px}}
+</style>
+</head>
+<body><main>
+<header>
+<span class="kicker">Agent Mirror &nbsp; / &nbsp; Recorded native browser demo</span>
+<h1>Tool success is not the same as UI success.</h1>
+<p class="lede">A WebMCP tool says it added a lamp to a cart. Did the page actually change? Agent Mirror compares visible state after an ordinary click and a native tool call with the same expected result.</p>
+<nav class="nav" aria-label="Project links"><a class="primary" href="https://github.com/gamail767yo-a11y/agent-mirror">GitHub repository</a><a href="https://github.com/gamail767yo-a11y/agent-mirror/releases/tag/v0.2.0">Source release v0.2.0</a><a href="#proof">See the mismatch ↓</a></nav>
+<p class="meta">No installation for this page · Recorded screenshots, not mockups · Fictional storefront only</p>
+</header>
+<section class="case" id="proof">
+<div class="case-head"><div><span class="label bad">01 &nbsp; Broken tool</span><h2>Reported success. Cart still empty.</h2></div><span class="status">REGRESSION · EXIT 1</span></div>
+<p class="summary">Both runs began with an empty cart. The expected outcome was badge 1 and an open cart drawer.</p>
+<div class="grid">
+<figure class="lane"><img src="stale/orbit-lamp-human.png" width="900" height="560" alt="Recorded human-click screenshot: cart badge 1, drawer open"><figcaption><span class="result goodtext">Human click: badge 1, drawer open</span><span class="small">Expected visible state reached</span></figcaption></figure>
+<figure class="lane"><img src="stale/orbit-lamp-agent.png" width="900" height="560" alt="Recorded native WebMCP call screenshot: badge 0, drawer closed"><figcaption><span class="result bad">Tool call: badge 0, drawer closed</span><span class="small">Tool returned success, but assertions failed</span></figcaption></figure>
+</div>
+<a class="report" href="stale/report.html">Open recorded HTML report ↗</a> &nbsp; <a href="stale/report.json">JSON evidence</a>
+</section>
+<section class="case">
+<div class="case-head"><div><span class="label goodtext">02 &nbsp; Passing control</span><h2>Same tool call, correct visible result.</h2></div><span class="status good">PASS · EXIT 0</span></div>
+<p class="summary">The corrected implementation changes the page just like the human click.</p>
+<div class="grid">
+<figure class="lane"><img src="fixed/orbit-lamp-human.png" width="900" height="560" loading="lazy" alt="Recorded human click screenshot: badge 1, drawer open"><figcaption><span class="result goodtext">Human click: badge 1, drawer open</span><span class="small">Expected state</span></figcaption></figure>
+<figure class="lane"><img src="fixed/orbit-lamp-agent.png" width="900" height="560" loading="lazy" alt="Recorded corrected tool screenshot: badge 1, drawer open"><figcaption><span class="result goodtext">Tool call: badge 1, drawer open</span><span class="small">Expected state reached</span></figcaption></figure>
+</div>
+<a class="report" href="fixed/report.html">Open recorded HTML report ↗</a> &nbsp; <a href="fixed/report.json">JSON evidence</a>
+</section>
+<footer>
+<p><strong>Scope:</strong> These native Chromium Headless Shell 161.0.8219.4 captures are recorded evidence from the synthetic storefront. This page does not execute any action, contact a model or call an API. Reproduce the real test locally using the repository instructions. Browser support is experimental and the results do not benchmark model quality.</p>
+<p>See <a href="https://github.com/gamail767yo-a11y/agent-mirror/blob/main/docs/VERIFICATION.md">verification and limitations</a> · <a href="https://github.com/gamail767yo-a11y/agent-mirror/issues">report a reproducible case</a>.</p>
+</footer></main></body></html>
