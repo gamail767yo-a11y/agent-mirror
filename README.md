@@ -6,11 +6,28 @@ Agent Mirror checks whether a browser's [WebMCP](https://developer.chrome.com/do
 
 In the bundled shop, clicking **Add to cart** changes the cart badge from `0` to `1` and opens the cart drawer. The deliberately broken tool reports success but leaves the badge at `0` and the drawer closed. The report highlights the mismatch and, when screenshots are available, shows the two outcomes side by side.
 
+## See the bug in a real browser
+
+These are the native Chromium screenshots from the bundled rollback fixture, **not mockups**. Both lanes started with an empty cart; the tool itself returned success.
+
+| Human click: cart stays open | WebMCP call: cart rolled back |
+| --- | --- |
+| ![Human lane, badge 1 and open cart](proof/sustained-rollback/orbit-lamp-human.png) | ![Tool lane, badge 0 and closed cart](proof/sustained-rollback/orbit-lamp-agent.png) |
+
+| Check on the synthetic rollback | Result |
+| --- | --- |
+| First matching sample | Exit 0 (missed rollback) |
+| 500 ms sampled hold | Exit 1 (regression detected) |
+
+[Recorded comparison JSON](proof/verification.json) · [Browser report](proof/sustained-rollback/report.md) · [Reproduce](#run-locally). No model or API key is required. Sampled observations are bounded and may miss later or between-sample changes.
+
 ## Run locally
 
 Use **Node.js 22+** and npm. From an extracted source archive or checkout:
 
 ```sh
+git clone https://github.com/gamail767yo-a11y/agent-mirror.git
+cd agent-mirror
 npm ci
 npm run build
 npm run browser:install
