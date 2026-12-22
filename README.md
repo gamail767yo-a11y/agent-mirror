@@ -1,5 +1,7 @@
 # Agent Mirror
 
+**[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/agent-mirror/releases/download/v0.2.0/agent-mirror-cinematic.mp4)**
+
 [View the recorded demo — no installation](https://gamail767yo-a11y.github.io/agent-mirror/) · [Download source release v0.2.0](https://github.com/gamail767yo-a11y/agent-mirror/releases/tag/v0.2.0)
 
 **The button worked. The tool said success. Did both change the page?**
