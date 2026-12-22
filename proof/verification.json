@@ -1,0 +1,118 @@
+{
+  "environment": {
+    "node": "24.24.0",
+    "playwright": "1.66.1",
+    "native_chromium": "161.0.8219.4",
+    "platform": "Linux"
+  },
+  "original_clean": {
+    "unit": 92,
+    "native_browser": 26
+  },
+  "revised_clean": {
+    "unit": 102,
+    "native_browser": 28
+  },
+  "named_skips": 0,
+  "test_repro": "Native browser suites run sequentially to avoid shared-host deadline interference.",
+  "runs": [
+    {
+      "label": "legacy-first-match",
+      "after_stable_ms": 0,
+      "exit": 0,
+      "browser": "161.0.8219.4",
+      "human": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": null
+      },
+      "agent": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": "success"
+      }
+    },
+    {
+      "label": "sustained-rollback",
+      "after_stable_ms": 500,
+      "exit": 1,
+      "browser": "161.0.8219.4",
+      "human": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": null,
+        "after_stable": true
+      },
+      "agent": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "0",
+          "drawer": false
+        },
+        "error": {
+          "kind": "unstable",
+          "message": "Expected state matched but was not observed to remain stable for 500 ms within the deadline."
+        },
+        "tool_status": "success",
+        "after_stable": false
+      }
+    },
+    {
+      "label": "sustained-control",
+      "after_stable_ms": 500,
+      "exit": 0,
+      "browser": "161.0.8219.4",
+      "human": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": null,
+        "after_stable": true
+      },
+      "agent": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": "success",
+        "after_stable": true
+      }
+    }
+  ],
+  "limitations": "Sampling is bounded; races between polls or after the window can be missed. Native Chromium and synthetic same-origin fixture only; not a real retail account or model test."
+}

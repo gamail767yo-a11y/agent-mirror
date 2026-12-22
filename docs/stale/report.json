@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "adapter": "native",
+  "browser": "161.0.8219.4",
+  "browser_error": null,
+  "cases": [
+    {
+      "name": "orbit-lamp",
+      "status": "regression",
+      "notes": [],
+      "differences": [
+        {
+          "lane": "agent",
+          "key": "badge",
+          "kind": "after",
+          "expected": "1",
+          "observed": "0",
+          "observed_present": true
+        },
+        {
+          "lane": "agent",
+          "key": "drawer",
+          "kind": "after",
+          "expected": true,
+          "observed": false,
+          "observed_present": true
+        }
+      ],
+      "human": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "1",
+          "drawer": true
+        },
+        "error": null,
+        "tool_status": null
+      },
+      "agent": {
+        "before": {
+          "badge": "0",
+          "drawer": false
+        },
+        "after": {
+          "badge": "0",
+          "drawer": false
+        },
+        "error": null,
+        "tool_status": "success"
+      }
+    }
+  ],
+  "counts": {
+    "passed": 0,
+    "regressions": 1,
+    "errors": 0
+  },
+  "exit_code": 1
+}
