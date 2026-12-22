@@ -1,5 +1,7 @@
 # Agent Mirror
 
+[View the recorded demo — no installation](https://gamail767yo-a11y.github.io/agent-mirror/) · [Download source release v0.2.0](https://github.com/gamail767yo-a11y/agent-mirror/releases/tag/v0.2.0)
+
 **The button worked. The tool said success. Did both change the page?**
 
 Agent Mirror checks whether a browser's [WebMCP](https://developer.chrome.com/docs/ai/webmcp/updates) tool produces the same **expected visible outcome** as the equivalent human action. For each case, it opens two fresh browser contexts, clicks the UI in one, calls the named WebMCP tool in the other, and checks both against the same expected page state. A successful tool response alone does not pass the test.
