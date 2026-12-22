@@ -18,7 +18,8 @@
     "test": "npm run build && node --test dist/tests/config.test.js dist/tests/report.test.js dist/tests/storefront.test.js dist/tests/stability.test.js",
     "test:browser": "node --test --test-concurrency=1 dist/tests/browser.test.js dist/tests/native-runner.test.js",
     "test:fixture": "node scripts/test-fixture.mjs",
-    "compare:native": "node --experimental-strip-types compare.ts"
+    "compare:native": "node --experimental-strip-types compare.ts",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "playwright": "1.66.1"
@@ -26,5 +27,22 @@
   "devDependencies": {
     "@types/node": "22.19.0",
     "typescript": "5.9.3"
-  }
+  },
+  "files": [
+    "dist/src",
+    "dist/examples"
+  ],
+  "keywords": [
+    "webmcp",
+    "playwright",
+    "browser-testing"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gamail767yo-a11y/agent-mirror.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gamail767yo-a11y/agent-mirror/issues"
+  },
+  "homepage": "https://github.com/gamail767yo-a11y/agent-mirror#readme"
 }

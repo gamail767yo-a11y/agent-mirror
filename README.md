@@ -25,6 +25,17 @@ These are the native Chromium screenshots from the bundled rollback fixture, **n
 
 [Recorded comparison JSON](proof/verification.json) · [Browser report](proof/sustained-rollback/report.md) · [Reproduce](#run-locally). No model or API key is required. Sampled observations are bounded and may miss later or between-sample changes.
 
+## Install a locally packed CLI (Node.js 22+)
+
+In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `agent-mirror-0.2.0.tgz`. In a **different npm project**, run:
+
+```sh
+npm install /absolute/path/to/agent-mirror-0.2.0.tgz
+npx --no-install agent-mirror --version
+```
+
+Use an existing local test scenario with `npx --no-install agent-mirror scenario.json --out ./new-report`. For browsers, install the compatible Chromium with `npx --no-install playwright install --only-shell chromium` once, or supply `AGENT_MIRROR_CHROMIUM`. These steps do not rely on a public npm release.
+
 ## Run locally
 
 Use **Node.js 22+** and npm. From an extracted source archive or checkout:
