@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Field Kit · Local inventory</title>
+<style>
+body{max-width:38rem;margin:4rem auto;padding:0 1rem;font:18px/1.5 system-ui;background:#f5f4ef;color:#203332}
+h1{margin:0}ul{list-style:none;padding:0}li{background:white;margin:.5rem 0;padding:1rem;border-left:4px solid #41776e}
+button{font:inherit;margin-left:1rem}small{color:#51625d}
+</style>
+<main><small>AGENT MIRROR · LOCAL TEST DATA</small><h1>Field kit inventory</h1>
+<p>Archive the sample swatch. Leave the reference card in the active inventory.</p>
+<ul id="inventory"><li id="swatch">Sample swatch <button id="archive" type="button">Archive</button></li><li id="reference">Reference card</li></ul>
+</main>
+<script>
+const mode = new URL(location.href).searchParams.get('case');
+const swatch = document.querySelector('#swatch');
+if (mode === 'missing-baseline') swatch.remove();
+document.querySelector('#archive')?.addEventListener('click', () => swatch.remove());
+
+const tool = {
+  name: 'archive_sample_swatch',
+  description: 'Archive the sample swatch in this ephemeral, synthetic inventory.',
+  inputSchema: {type: 'object', properties: {}, additionalProperties: false},
+  async execute() {
+    if (mode !== 'no-effect') swatch.remove();
+    return {content: [{type: 'text', text: 'Swatch archived.'}]};
+  },
+};
+if (typeof document.modelContext?.registerTool === 'function') {
+  const registered = Promise.resolve(document.modelContext.registerTool(tool));
+  document.modelContext.waitForToolsUntil?.(registered);
+}
+</script></html>
