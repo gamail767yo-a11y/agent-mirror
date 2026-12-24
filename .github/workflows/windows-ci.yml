@@ -1,0 +1,33 @@
+name: Windows CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  native-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Confirm native Windows x64 Node
+        run: node -e "if (process.platform !== 'win32' || process.arch !== 'x64') process.exit(1)"
+      - run: npm ci
+      - run: npm test
+      - name: Install Chromium Headless Shell
+        run: npm run browser:install
+      - run: npm run test:browser
+      - run: npm run test:fixture
+      - name: Verify the stale and fixed demo exit codes
+        shell: bash
+        run: |
+          status=0
+          npm run demo || status=$?
+          test "$status" -eq 1
+          npm run demo -- --fixed
+      - run: node dist/src/cli.js --version
