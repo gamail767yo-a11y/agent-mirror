@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "url": "http://127.0.0.1:4173/",
+  "timeout_ms": 3000,
+  "cases": [
+    {
+      "name": "archive-swatch",
+      "click": "#archive",
+      "tool": "archive_sample_swatch",
+      "args": {},
+      "observe": {
+        "swatch": {
+          "kind": "count",
+          "selector": "#swatch"
+        },
+        "reference": {
+          "kind": "count",
+          "selector": "#reference"
+        }
+      },
+      "before": {
+        "swatch": 1,
+        "reference": 1
+      },
+      "after": {
+        "swatch": 0,
+        "reference": 1
+      }
+    }
+  ]
+}

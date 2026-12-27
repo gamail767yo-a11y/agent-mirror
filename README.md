@@ -55,6 +55,20 @@ a successful WebMCP return from an unstable visible result.
 
 Open the printed HTML report in a browser. This is a local source distribution; these commands do not require Agent Mirror to be published to npm.
 
+### Try it: a tool says “archived”, but the item is still there
+
+After the setup above, run `npm run demo:inventory`. It opens only a **synthetic, local** inventory in native Chromium. Three separate CLI runs use the [same scenario](examples/inventory-effect/scenario.json). A second item (the reference card) must survive every valid removal.
+
+| Starting inventory | Human click | Tool outcome | Expected CLI exit |
+| --- | --- | --- | --- |
+| Swatch + card | Removes swatch | Reports success, removes swatch | 0 · pass |
+| Swatch + card | Removes swatch | Reports success, leaves swatch present | 1 · regression |
+| Only card | Not attempted | Not attempted: required swatch was already missing | 2 · invalid baseline |
+
+The wrapper verifies all three expected exits and the observed states. It prints the location of each run’s HTML and JSON report; it exits successfully only if **all three** outcomes match the table. No host account, third-party site, or remote tool is involved.
+
+The motivation is a [December 22 WebMCP evaluation report](https://github.com/GoogleChromeLabs/webmcp-tools/issues/747) about removal tests starting with nothing to remove. This example is an independent inventory scenario, not a reproduction or fix of the upstream project.
+
 ## Test your own app
 
 Start a local test instance with disposable data. Create a JSON scenario with a **baseline** and **expected final state**, then point the CLI at it:
