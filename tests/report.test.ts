@@ -323,3 +323,17 @@ test("rejects filenames derived from non-slug case names even when directly supp
   assert.ok(!html.includes("do-not-link-agent.png"));
 }));
 
+
+test("screenshot-free report omits even existing safe-named image links", () => withReportDir(dir => {
+  const report = classify(config, "native", trace(), { omitScreenshots: true });
+  writeFileSync(join(dir, config.cases[0]!.name + "-human.png"), "synthetic");
+  writeReports(dir, report);
+  assert.equal(report.screenshots, "omitted");
+  assert.equal(report.exit_code, 0);
+  const html = readFileSync(join(dir, "report.html"), "utf8");
+  const markdown = readFileSync(join(dir, "report.md"), "utf8");
+  assert.match(html, /Screenshots omitted by request/);
+  assert.doesNotMatch(html, /<img\b|\.png/);
+  assert.match(markdown, /Screenshots omitted by request/);
+  assert.doesNotMatch(markdown, /\.png/);
+}));
