@@ -111,7 +111,13 @@ Use a CSS selector that identifies one element for non-count probes. Fresh brows
 - **1 — Regression:** A lane did not reach the declared result, or the result failed the requested hold, or the WebMCP tool was missing or returned an error. Two matching but incorrect outcomes still fail.
 - **2 — Setup/runtime error:** A bad scenario, failed baseline, tool invocation timeout, unsupported browser, or other infrastructure failure prevented a reliable comparison. An error takes precedence over a regression when both occur.
 
-When a browser run reaches reporting, it writes `report.html`, `report.json`, and `report.md`; screenshots are best-effort. Invalid input can fail before any report is written. Review reports before sharing: your assertions, observed page data and screenshots can contain sensitive information.
+When a browser run reaches reporting, it writes `report.html`, `report.json`, and `report.md`; screenshots are best-effort. In the development checkout, use `--screenshots omit` to capture no lane PNGs:
+
+```sh
+node dist/src/cli.js ./scenario.json --out ./mirror-no-png --screenshots omit
+```
+
+The report explicitly marks screenshots as omitted; the verdict and declared observed states are unchanged. This is **not** redaction: JSON, Markdown and HTML can still contain private observations, expected values or diagnostic text. The published v0.2.0 release predates this option. Invalid input can fail before any report is written. Review reports before sharing: your assertions, observed page data and screenshots can contain sensitive information.
 
 ## Scope and verification
 
