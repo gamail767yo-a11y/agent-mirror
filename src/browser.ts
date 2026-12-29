@@ -211,7 +211,7 @@ async function fixtureCall(page: Page, scenario: Case, ms: number): Promise<Lane
 }
 
 async function runLane(browser: Browser, origin: URL, scenario: Case, adapter: Adapter, lane: Lane,
-                       ms: number, out: string): Promise<Outcome> {
+                       ms: number, out: string, omitScreenshots: boolean): Promise<Outcome> {
   const outcome: Outcome = { before: null, after: null, error: null };
   let context: BrowserContext | undefined;
   let page: Page | undefined;
@@ -260,7 +260,7 @@ async function runLane(browser: Browser, origin: URL, scenario: Case, adapter: A
   } catch {
     outcome.error = fail('infrastructure', 'Browser setup, navigation or observation failed; check the URL and probe selectors.');
   } finally {
-    if (page && sameOrigin(page.url(), origin)) {
+    if (!omitScreenshots && page && sameOrigin(page.url(), origin)) {
       await within(page.screenshot({ path: join(out, `${scenario.name}-${lane}.png`), timeout: 1500 }), 1500)
         .catch(() => {});
     }
@@ -269,7 +269,8 @@ async function runLane(browser: Browser, origin: URL, scenario: Case, adapter: A
   return outcome;
 }
 
-export async function runBrowser(config: Config, adapter: Adapter, out: string): Promise<Trace> {
+export async function runBrowser(config: Config, adapter: Adapter, out: string,
+                                 options: { omitScreenshots?: boolean } = {}): Promise<Trace> {
   const trace: Trace = { browser: null, browser_error: null, cases: [] };
   let origin: URL;
   try {
@@ -295,8 +296,8 @@ export async function runBrowser(config: Config, adapter: Adapter, out: string):
     trace.browser = browser.version();
     for (const scenario of config.cases) {
       // Per-case browser contexts have no cookies, local storage or session state in common.
-      const human = await runLane(browser, origin, scenario, adapter, 'human', config.timeout_ms, out);
-      const agent = await runLane(browser, origin, scenario, adapter, 'agent', config.timeout_ms, out);
+      const human = await runLane(browser, origin, scenario, adapter, 'human', config.timeout_ms, out, options.omitScreenshots === true);
+      const agent = await runLane(browser, origin, scenario, adapter, 'agent', config.timeout_ms, out, options.omitScreenshots === true);
       trace.cases.push({ name: scenario.name, human, agent });
     }
   } catch {

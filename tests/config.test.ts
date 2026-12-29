@@ -204,3 +204,11 @@ test('CLI refuses an oversized config before parsing or launching browser', () =
   assert.match(result.stderr, /at most 256 KiB/);
 });
 
+
+test('CLI refuses an unknown screenshot policy or repeated option before reading a scenario', () => {
+  for (const args of [ ['demo.json', '--screenshots', 'yes'], ['demo.json', '--screenshots', 'omit', '--screenshots', 'omit'], ['demo.json', '--screenshots'] ]) {
+    const result = invoke(...args);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /option/);
+  }
+});

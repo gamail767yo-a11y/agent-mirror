@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { access, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
@@ -23,7 +23,7 @@ type CaseReport = {
   agent: Lane;
   differences: Array<{ lane: string; kind: string; key: string }>;
 };
-type RunReport = { adapter: string; browser: string | null; cases: CaseReport[] };
+type RunReport = { adapter: string; browser: string | null; screenshots?: 'omitted'; cases: CaseReport[] };
 
 const adapter = process.env.AGENT_MIRROR_ADAPTER ?? 'native';
 if (adapter !== 'native' && adapter !== 'fixture') {
@@ -40,13 +40,14 @@ describe('Agent Mirror local storefront, via the user CLI (' + adapter + ')', { 
   });
   after(async () => { await server?.close(); });
 
-  async function check(mode: string, code: number, adjust?: (config: ReturnType<typeof spec>) => void) {
+  async function check(mode: string, code: number, adjust?: (config: ReturnType<typeof spec>) => void, omitScreenshots = false, tag = '') {
     const config = spec(server.url + '/?mode=' + mode);
     adjust?.(config);
-    const file = join(tmp, mode + '.json');
-    const out = join(tmp, mode);
+    const suffix = mode + (omitScreenshots ? '-without-screenshots' : '') + tag;
+    const file = join(tmp, suffix + '.json');
+    const out = join(tmp, suffix);
     await writeFile(file, JSON.stringify(config));
-    const child = spawn(process.execPath, [cli, file, '--out', out, '--adapter', adapter], {
+    const child = spawn(process.execPath, [cli, file, '--out', out, '--adapter', adapter, ...(omitScreenshots ? ['--screenshots', 'omit'] : [])], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let logs = '';
@@ -114,6 +115,26 @@ describe('Agent Mirror local storefront, via the user CLI (' + adapter + ')', { 
     assert.equal(one.agent.error?.kind, 'unstable');
     assert.deepEqual(one.agent.after, { badge: '0', drawer: false });
     assert.match(await readFile(join(out, 'report.html'), 'utf8'), /Required sampled after-state hold: 500 ms/);
+  });
+
+  test('opt-out omits PNGs without changing pass, regression or baseline error verdicts', async () => {
+    for (const [mode, code] of [['pass', 0], ['stale', 1], ['bad-baseline', 2]] as const) {
+      const adjust = mode === 'bad-baseline' ? (config: ReturnType<typeof spec>) => {
+        config.cases[0]!.before.badge = '9';
+      } : undefined;
+      const { report: ordinary } = await check(mode, code, adjust, false, '-control');
+      const { report, one, out } = await check(mode, code, adjust, true);
+      const { screenshots, ...withoutFlag } = report;
+      assert.equal(screenshots, 'omitted');
+      assert.deepEqual(withoutFlag, ordinary);
+      assert.equal(one.status, code === 0 ? 'pass' : code === 1 ? 'regression' : 'error');
+      assert.deepEqual((await readdir(out)).sort(), ['report.html', 'report.json', 'report.md']);
+      for (const name of ['report.html', 'report.md']) {
+        const text = await readFile(join(out, name), 'utf8');
+        assert.match(text, /Screenshots omitted by request/);
+        assert.doesNotMatch(text, /\.png|<img\b/);
+      }
+    }
   });
 
   test('missing tool is reported', async () => {
