@@ -27,6 +27,7 @@ export type Report = {
   adapter: Adapter;
   browser: string | null;
   browser_error: string | null;
+  screenshots?: "omitted";
   cases: CaseReport[];
   counts: { passed: number; regressions: number; errors: number };
   exit_code: 0 | 1 | 2;
@@ -50,7 +51,8 @@ function normalizedOutcome(outcome: Outcome, expected: { before: State; after: S
   };
 }
 
-export function classify(config: Config, adapter: Adapter, trace: Trace): Report {
+export function classify(config: Config, adapter: Adapter, trace: Trace,
+                         options: { omitScreenshots?: boolean } = {}): Report {
   const invalidTrace = trace.browser == null || trace.browser.trim() === "" ||
     config.cases.length !== trace.cases.length ||
     config.cases.some((test, index) => trace.cases[index]?.name !== test.name);
@@ -123,7 +125,8 @@ export function classify(config: Config, adapter: Adapter, trace: Trace): Report
   });
   const counts = summarize(cases, browserError);
   const exit_code = counts.errors > 0 ? 2 : counts.regressions > 0 ? 1 : 0;
-  return { schema_version: 1, adapter, browser: trace.browser ?? null, browser_error: browserError, cases, counts, exit_code };
+  return { schema_version: 1, adapter, browser: trace.browser ?? null, browser_error: browserError,
+    ...(options.omitScreenshots ? { screenshots: "omitted" as const } : {}), cases, counts, exit_code };
 }
 
 function summarize(cases: CaseReport[], browserError: string | null): Report["counts"] {
@@ -164,6 +167,11 @@ export function writeReports(out: string, report: Report): void {
   const adapter = report.adapter;
   let markdown = `# Agent Mirror\n\nRunner: ${escapeMarkdown(adapter)} · Browser: ${escapeMarkdown(browser)}\n\n${summary}\n`;
   let cards = "";
+  if (report.screenshots === "omitted") {
+    const notice = "Screenshots omitted by request. Declared observations may still contain private data.";
+    markdown += `\n${notice}\n`;
+    cards += `<p class="notice">${notice}</p>`;
+  }
   if (report.browser_error !== null) {
     markdown += `\nBrowser error: ${escapeMarkdown(report.browser_error)}\n`;
     cards += `<p class="notice">${escapeHtml(report.browser_error)}</p>`;
@@ -187,7 +195,7 @@ export function writeReports(out: string, report: Report): void {
       cards += "</ul>";
     }
     // Case names are validated slugs. Check again to avoid using a trace as a file path if called directly.
-    if (/^[a-z0-9_-]{1,64}$/iu.test(test.name)) {
+    if (report.screenshots !== "omitted" && /^[a-z0-9_-]{1,64}$/iu.test(test.name)) {
       cards += '<div class="shots">';
       for (const lane of ["human", "agent"] as const) {
         const name = `${test.name}-${lane}.png`;
