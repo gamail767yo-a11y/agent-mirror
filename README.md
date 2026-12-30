@@ -105,6 +105,78 @@ long sampling gap restarts the hold. This is sampled evidence, not proof of
 continuous rendering, and may miss changes between samples or after the window.
 Use a CSS selector that identifies one element for non-count probes. Fresh browser contexts isolate browser state, not backend data: use browser-local state, reset the backend independently, or make each operation safe to repeat. The tool does not reset your app.
 
+### Count and attribute in the same local scenario
+
+Here `count` matches all elements selected by `#drawer:not([hidden])`: zero
+at baseline and one after the cart opens. This counts DOM matches, not visual
+visibility. The `attribute` selector must identify one element. Its
+`hidden` attribute starts as an empty string (present) and becomes null
+(absent); neither is a boolean. Use `visible` instead when visibility itself
+is the requirement.
+
+After the setup in [Run locally](#run-locally), copy this POSIX-shell command
+from the built source checkout. It starts the bundled fictional shop on a
+local ephemeral port, uses the normal native CLI twice and leaves reports in
+a new temporary directory. No external account or test server is needed.
+
+```sh
+node --input-type=module <<'NODE'
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { fixture, spec } from './dist/examples/store.js';
+
+const root = await mkdtemp(join(tmpdir(), 'mirror-probes-'));
+const server = await fixture();
+try {
+  for (const [name, expectedCount, expectedExit] of [
+    ['correct', 1, 0], ['incorrect', 2, 1],
+  ]) {
+    const scenario = spec(server.url + '/?mode=pass');
+    const cart = scenario.cases[0];
+    cart.observe = {
+      openDrawers: { kind: 'count', selector: '#drawer:not([hidden])' },
+      hidden: { kind: 'attribute', selector: '#drawer', name: 'hidden' },
+    };
+    cart.before = { openDrawers: 0, hidden: '' };
+    cart.after = { openDrawers: expectedCount, hidden: null };
+    const input = join(root, name + '.json');
+    const output = join(root, name);
+    await writeFile(input, JSON.stringify(scenario));
+    const child = spawn(process.execPath, ['dist/src/cli.js', input, '--out', output], {
+      stdio: 'inherit',
+    });
+    const [code] = await once(child, 'close');
+    assert.equal(code, expectedExit);
+    const report = JSON.parse(await readFile(join(output, 'report.json'), 'utf8'));
+    assert.equal(report.adapter, 'native');
+    const result = report.cases[0];
+    assert.equal(result.agent.tool_status, 'success');
+    for (const lane of [result.human, result.agent]) {
+      assert.deepEqual(lane.before, {openDrawers:0,hidden:''});
+      assert.deepEqual(lane.after, {openDrawers:1,hidden:null});
+    }
+    assert.equal(result.status, expectedExit === 0 ? 'pass' : 'regression');
+    console.log(JSON.stringify({name,exit:code,browser:report.browser,status:result.status,before:result.agent.before,after:result.agent.after,differences:result.differences}));
+  }
+  console.log('Reports: ' + root);
+} finally {
+  await server.close();
+}
+NODE
+```
+
+The correct expectation exits 0; the deliberately incorrect count of two
+exits 1 even though both the click and successful tool agree on one open
+drawer. Both reports show the observed attribute as null. The wrapper itself
+succeeds only if both CLI outcomes match. The native Chromium 158.0.8127.2
+override was used to verify the recipe on synthetic data; the setup above
+recommends the project's pinned Chromium. This does not test a real shop
+or the accuracy of an upstream WebMCP implementation.
+
 ### Reports and exit status
 
 - **0 — Pass:** Both lanes started at the declared baseline and matched the expected end state.
