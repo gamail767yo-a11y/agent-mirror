@@ -2,7 +2,7 @@
 
 **[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/agent-mirror/releases/download/v0.2.0/agent-mirror-cinematic.mp4)**
 
-[View the recorded demo — no installation](https://gamail767yo-a11y.github.io/agent-mirror/) · [Download source release v0.2.0](https://github.com/gamail767yo-a11y/agent-mirror/releases/tag/v0.2.0)
+[View the recorded demo — no installation](https://gamail767yo-a11y.github.io/agent-mirror/) · [View existing source/video release v0.2.0](https://github.com/gamail767yo-a11y/agent-mirror/releases/tag/v0.2.0)
 
 **The button worked. The tool said success. Did both change the page?**
 
@@ -27,14 +27,23 @@ These are the native Chromium screenshots from the bundled rollback fixture, **n
 
 ## Install a locally packed CLI (Node.js 22+)
 
-In the source checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `agent-mirror-0.2.0.tgz`. In a **different npm project**, run:
+The **development source is v0.2.1**; the existing v0.2.0 GitHub release is only a source tag and video, not an installable CLI archive. In this checkout, run `npm ci`, then `npm pack`. This builds the CLI and writes `agent-mirror-0.2.1.tgz`. In a **new disposable npm project**, run:
 
 ```sh
-npm install /absolute/path/to/agent-mirror-0.2.0.tgz
+npm init -y
+npm install --save-exact /absolute/path/to/agent-mirror-0.2.1.tgz
 npx --no-install agent-mirror --version
 ```
 
-Use an existing local test scenario with `npx --no-install agent-mirror scenario.json --out ./new-report`. For browsers, install the compatible Chromium with `npx --no-install playwright install --only-shell chromium` once, or supply `AGENT_MIRROR_CHROMIUM`. These steps do not rely on a public npm release.
+Expect `0.2.1`. To see the packaged synthetic fixture in a separate browser, without needing your own app, install the compatible Chromium once:
+
+```sh
+npx --no-install playwright install --only-shell chromium
+node node_modules/agent-mirror/dist/examples/demo.js --fixed --out ./mirror-fixed
+node node_modules/agent-mirror/dist/examples/demo.js --rollback --out ./mirror-rollback
+```
+
+The first run exits 0 (parity), the second exits 1 (rollback detected). Both write an HTML and JSON report in a fresh directory; open the HTML to compare screenshots. For your own trusted scenario, use `npx --no-install agent-mirror scenario.json --out ./new-report`. On Linux you may need the browser system libraries; use the documented installation below or an explicitly supported `AGENT_MIRROR_CHROMIUM` override. These steps use a locally built archive, not an npm-registry or published v0.2.1 release.
 
 ## Run locally
 

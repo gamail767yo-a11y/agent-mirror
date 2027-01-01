@@ -1,6 +1,6 @@
 {
   "name": "agent-mirror",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check whether a WebMCP tool changes the same visible page state as a click",
   "private": true,
   "type": "module",
@@ -19,7 +19,8 @@
     "test:browser": "node --test --test-concurrency=1 dist/tests/browser.test.js dist/tests/native-runner.test.js",
     "test:fixture": "node scripts/test-fixture.mjs",
     "compare:native": "node --experimental-strip-types compare.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:package": "node scripts/verify-packed-consumer.mjs"
   },
   "dependencies": {
     "playwright": "1.66.1"

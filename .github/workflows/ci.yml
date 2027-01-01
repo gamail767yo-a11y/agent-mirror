@@ -43,3 +43,5 @@ jobs:
             exit 1
           fi
           npm run demo -- --fixed
+      - name: Verify the packed CLI in a separate npm consumer
+        run: npm run test:package
