@@ -7,7 +7,7 @@ import { runBrowser } from './browser.js';
 import { classify, writeReports } from './report.js';
 import type { Adapter, Trace } from './types.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const HELP = [
   'agent-mirror ' + VERSION,
   'Usage: agent-mirror SCENARIO.json [--out NEW_DIR] [--adapter native|fixture]',

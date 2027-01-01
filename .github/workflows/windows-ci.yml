@@ -31,3 +31,5 @@ jobs:
           test "$status" -eq 1
           npm run demo -- --fixed
       - run: node dist/src/cli.js --version
+      - name: Verify the packed CLI in a separate npm consumer
+        run: npm run test:package
